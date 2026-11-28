@@ -7,6 +7,7 @@ from . import views
 urlpatterns = [
     path('', views.home_view, name='home'),
     path('login/', views.login_view, name='login'),
+    path('signup/', views.signup_view, name='signup'),
     path('logout/', views.logout_view, name='logout'),
     path('map/', views.parking_map, name='parking_map'),
     path('attendant/', views.attendant_dashboard, name='attendant_dashboard'),

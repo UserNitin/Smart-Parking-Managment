@@ -95,6 +95,23 @@ class EntryExitTests(TestCase):
         self.assertContains(response, 'Parking Map')
 
 
+class SignUpTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+
+    def test_signup_creates_profile_and_logs_in(self):
+        response = self.client.post('/signup/', {
+            'username': 'newuser',
+            'password': 'secret12',
+            'confirm_password': 'secret12',
+            'role': UserProfile.ROLE_ATTENDANT,
+        })
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(User.objects.filter(username='newuser').exists())
+        user = User.objects.get(username='newuser')
+        self.assertEqual(user.profile.role, UserProfile.ROLE_ATTENDANT)
+
+
 class LoginLockoutTests(TestCase):
     def setUp(self):
         self.client = Client()

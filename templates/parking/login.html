@@ -5,7 +5,7 @@
 {% block content %}
 <section class="auth-panel">
   <h1>Smart Parking Manager</h1>
-  <p class="lead">Sign in as Attendant or Mall Manager</p>
+  <p class="lead">Sign in to manage mall parking</p>
 
   <form method="post" class="card-form" novalidate>
     {% csrf_token %}
@@ -18,10 +18,9 @@
     <button type="submit" class="btn btn-primary">Login</button>
   </form>
 
-  <div class="hint">
-    <p><strong>Demo accounts</strong></p>
-    <p>Attendant — <code>attendant</code> / <code>attend123</code></p>
-    <p>Manager — <code>manager</code> / <code>manage123</code></p>
-  </div>
+  <p class="auth-switch">
+    New here?
+    <a href="{% url 'signup' %}">Create an account</a>
+  </p>
 </section>
 {% endblock %}

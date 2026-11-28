@@ -50,11 +50,16 @@ Open **Logs** and check for errors. Common fixes:
 - Start command wrong → use exactly: `gunicorn smart_parking.wsgi:application --bind 0.0.0.0:$PORT`
 - Missing env vars → add `SECRET_KEY`, `DEBUG=False`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`
 
+## Auto-deploy from GitHub
+
+On the Render service page → **Settings** → **Build & Deploy**:
+
+- **Auto-Deploy** = **Yes**
+- Branch = `main`
+
+Then every push to GitHub updates Render automatically. Wait a few minutes and check **Events / Logs**.
+
 ## After it works
 
-Open the Render URL → login:
-
-- Attendant: `attendant` / `attend123`
-- Manager: `manager` / `manage123`
-
+Open the Render URL → **Create an account** or login.  
 You should land on the Parking Map.

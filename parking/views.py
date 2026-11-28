@@ -12,13 +12,13 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db import transaction
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from .billing import calculate_parking_fee
 from .decorators import role_required
-from .forms import LoginForm, VehicleEntryForm, VehicleExitForm
+from .forms import LoginForm, SignUpForm, VehicleEntryForm, VehicleExitForm
 from .models import ParkingSession, ParkingSlot, UserProfile
 
 
@@ -232,6 +232,29 @@ def login_view(request):
     return render(request, 'parking/login.html', {'form': form})
 
 
+@require_http_methods(['GET', 'POST'])
+def signup_view(request):
+    """Create a new Attendant or Manager account, then sign in."""
+    if request.user.is_authenticated:
+        return redirect('parking_map')
+
+    form = SignUpForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        username = form.cleaned_data['username']
+        password = form.cleaned_data['password']
+        role = form.cleaned_data['role']
+
+        with transaction.atomic():
+            user = User.objects.create_user(username=username, password=password)
+            UserProfile.objects.create(user=user, role=role)
+
+        login(request, user)
+        messages.success(request, f'Account created. Welcome, {username}!')
+        return redirect('parking_map')
+
+    return render(request, 'parking/signup.html', {'form': form})
+
+
 @login_required
 def logout_view(request):
     """Terminate the user session completely."""
@@ -296,8 +319,10 @@ def parking_map(request):
     # Prefill panel from query string (slot click)
     slot_param = request.GET.get('slot')
     if slot_param and request.method == 'GET':
-        selected_slot = get_object_or_404(ParkingSlot, pk=slot_param)
-        if selected_slot.is_free:
+        selected_slot = ParkingSlot.objects.filter(pk=slot_param).first()
+        if selected_slot is None:
+            messages.error(request, 'That parking slot was not found.')
+        elif selected_slot.is_free:
             panel_mode = 'entry'
             entry_form = VehicleEntryForm(initial={
                 'slot_id': selected_slot.id,

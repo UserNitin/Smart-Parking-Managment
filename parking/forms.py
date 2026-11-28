@@ -1,9 +1,10 @@
 """HTML form definitions kept separate from view logic."""
 
 from django import forms
+from django.contrib.auth.models import User
 from django.utils import timezone
 
-from .models import ParkingSlot
+from .models import ParkingSlot, UserProfile
 
 
 class LoginForm(forms.Form):
@@ -22,6 +23,54 @@ class LoginForm(forms.Form):
             'class': 'form-control',
         }),
     )
+
+
+class SignUpForm(forms.Form):
+    """Public registration for Attendant or Mall Manager accounts."""
+
+    username = forms.CharField(
+        max_length=150,
+        widget=forms.TextInput(attrs={
+            'placeholder': 'Choose a username',
+            'autocomplete': 'username',
+            'class': 'form-control',
+        }),
+    )
+    password = forms.CharField(
+        min_length=6,
+        widget=forms.PasswordInput(attrs={
+            'placeholder': 'Password (min 6 characters)',
+            'autocomplete': 'new-password',
+            'class': 'form-control',
+        }),
+    )
+    confirm_password = forms.CharField(
+        label='Confirm Password',
+        widget=forms.PasswordInput(attrs={
+            'placeholder': 'Re-enter password',
+            'autocomplete': 'new-password',
+            'class': 'form-control',
+        }),
+    )
+    role = forms.ChoiceField(
+        choices=UserProfile.ROLE_CHOICES,
+        label='Role',
+        widget=forms.Select(attrs={'class': 'form-control'}),
+    )
+
+    def clean_username(self):
+        username = self.cleaned_data['username'].strip()
+        if User.objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError('This username is already taken.')
+        return username
+
+    def clean(self):
+        cleaned = super().clean()
+        password = cleaned.get('password')
+        confirm = cleaned.get('confirm_password')
+        if password and confirm and password != confirm:
+            self.add_error('confirm_password', 'Passwords do not match.')
+        return cleaned
 
 
 class VehicleEntryForm(forms.Form):
