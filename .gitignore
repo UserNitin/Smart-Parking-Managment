@@ -11,3 +11,6 @@ venv/
 .DS_Store
 .idea/
 .vscode/
+
+presentation_assets/preview/
+presentation_assets/tiles/
