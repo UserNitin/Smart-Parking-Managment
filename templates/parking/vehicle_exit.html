@@ -1,0 +1,31 @@
+{% extends 'parking/base.html' %}
+
+{% block title %}Vehicle Exit{% endblock %}
+
+{% block content %}
+<section class="narrow">
+  <h1>Vehicle Exit &amp; Billing</h1>
+  <p class="lead">
+    Enter the vehicle number and exit time.
+    Fee: Rs. 20 first hour + Rs. 10 each extra hour (max Rs. 100). Part hours count as full.
+  </p>
+
+  <form method="post" class="card-form" novalidate>
+    {% csrf_token %}
+
+    <label for="id_vehicle_number">Vehicle Number</label>
+    {{ form.vehicle_number }}
+    {{ form.vehicle_number.errors }}
+
+    <label for="id_exit_time">Exit Time</label>
+    {{ form.exit_time }}
+    {{ form.exit_time.errors }}
+    <p class="field-hint">Change this time to test long stays and fee caps.</p>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary">Process Exit</button>
+      <a class="btn btn-ghost" href="{% url 'attendant_dashboard' %}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

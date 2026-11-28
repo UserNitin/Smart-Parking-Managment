@@ -1,0 +1,27 @@
+{% extends 'parking/base.html' %}
+
+{% block title %}Vehicle Entry{% endblock %}
+
+{% block content %}
+<section class="narrow">
+  <h1>Vehicle Entry</h1>
+  <p class="lead">Enter vehicle details. The system allots the first free slot of that type.</p>
+
+  <form method="post" class="card-form" novalidate>
+    {% csrf_token %}
+
+    <label for="id_vehicle_number">Vehicle Number</label>
+    {{ form.vehicle_number }}
+    {{ form.vehicle_number.errors }}
+
+    <label for="id_vehicle_type">Vehicle Type</label>
+    {{ form.vehicle_type }}
+    {{ form.vehicle_type.errors }}
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary">Allot Slot</button>
+      <a class="btn btn-ghost" href="{% url 'attendant_dashboard' %}">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

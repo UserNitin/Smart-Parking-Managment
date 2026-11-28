@@ -1,0 +1,195 @@
+{% extends 'parking/base.html' %}
+
+{% block title %}Parking Map{% endblock %}
+{% block container_class %}wide{% endblock %}
+
+{% block content %}
+<section class="map-page">
+  <div class="map-heading">
+    <div>
+      <h1>Parking Map</h1>
+      <p class="lead">
+        Switch floors to see available (green) and occupied (amber) bays.
+        {% if can_operate %}
+          Click a free slot to park a vehicle, or an occupied slot to process exit.
+        {% else %}
+          View only — managers cannot perform entry or exit.
+        {% endif %}
+      </p>
+    </div>
+    <div class="map-legend">
+      <span class="legend-item"><i class="swatch free"></i> Available</span>
+      <span class="legend-item"><i class="swatch occupied"></i> Occupied</span>
+      <span class="legend-item"><i class="swatch car"></i> Car</span>
+      <span class="legend-item"><i class="swatch bike"></i> Bike</span>
+    </div>
+  </div>
+
+  <div class="stat-row compact">
+    <div class="stat">
+      <span class="stat-label">Available</span>
+      <span class="stat-value free">{{ counts.free_count }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Occupied</span>
+      <span class="stat-value occupied">{{ counts.occupied_count }}</span>
+    </div>
+  </div>
+
+  <div class="map-layout {% if panel_mode %}has-panel{% endif %}">
+    <div class="map-main">
+      <div class="floor-tabs" role="tablist">
+        {% for floor in floors %}
+          <button
+            type="button"
+            class="floor-tab {% if floor.code == active_floor %}active{% endif %}"
+            data-floor="{{ floor.code }}"
+            role="tab"
+            aria-selected="{% if floor.code == active_floor %}true{% else %}false{% endif %}"
+          >
+            {{ floor.label }}
+            <small>{{ floor.free }} free · {{ floor.occupied }} busy</small>
+          </button>
+        {% endfor %}
+      </div>
+
+      {% for floor in floors %}
+      <div
+        class="floor-pane {% if floor.code == active_floor %}active{% endif %}"
+        data-floor-pane="{{ floor.code }}"
+        role="tabpanel"
+      >
+        <div class="lot-frame">
+          <div class="lot-label">Entrance / Exit</div>
+          <div class="lot-grid">
+            {% for row in floor.rows %}
+              {% if forloop.counter0 == 1 %}
+              <div class="drive-aisle" aria-hidden="true">
+                <span>Drive aisle</span>
+              </div>
+              {% endif %}
+              <div class="slot-row">
+                {% for slot in row %}
+                  {% if can_operate %}
+                    <a
+                      href="?floor={{ floor.code }}&slot={{ slot.id }}"
+                      class="bay bay-{{ slot.status|lower }} bay-{{ slot.slot_type|lower }} {% if selected_slot.id == slot.id %}selected{% endif %}"
+                      title="{% if slot.is_free %}Available — click to park{% else %}{{ slot.vehicle_number }} — click to exit{% endif %}"
+                    >
+                  {% else %}
+                    <div
+                      class="bay bay-{{ slot.status|lower }} bay-{{ slot.slot_type|lower }} bay-readonly"
+                      title="{% if slot.is_free %}Available{% else %}{{ slot.vehicle_number }}{% endif %}"
+                    >
+                  {% endif %}
+                      <span class="bay-num">{{ slot.slot_number }}</span>
+                      <span class="bay-type">{{ slot.get_slot_type_display }}</span>
+                      {% if slot.is_free %}
+                        <span class="bay-status">Available</span>
+                      {% else %}
+                        <span class="bay-status">{{ slot.vehicle_number }}</span>
+                      {% endif %}
+                  {% if can_operate %}</a>{% else %}</div>{% endif %}
+                {% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+          <div class="lot-label lot-label-bottom">Ramp to other floors</div>
+        </div>
+      </div>
+      {% empty %}
+      <p class="empty">No slots configured. Run <code>python manage.py setup_parking</code>.</p>
+      {% endfor %}
+    </div>
+
+    {% if panel_mode and selected_slot %}
+    <aside class="map-panel" id="slot-panel">
+      <div class="panel-head">
+        <h2>
+          {% if panel_mode == 'entry' %}Park Vehicle{% else %}Vehicle Exit{% endif %}
+        </h2>
+        <a class="panel-close" href="?floor={{ active_floor }}" aria-label="Close">×</a>
+      </div>
+
+      <div class="panel-slot-card bay-{{ selected_slot.status|lower }}">
+        <strong>{{ selected_slot.slot_number }}</strong>
+        <span>{{ selected_slot.get_floor_display }}</span>
+        <span>{{ selected_slot.get_slot_type_display }} · {{ selected_slot.get_status_display }}</span>
+        {% if selected_slot.vehicle_number %}
+          <span class="panel-vehicle">{{ selected_slot.vehicle_number }}</span>
+        {% endif %}
+      </div>
+
+      {% if can_operate and panel_mode == 'entry' %}
+      <form method="post" class="card-form panel-form" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="entry">
+        {{ entry_form.slot_id }}
+        <label for="id_vehicle_number">Vehicle Number</label>
+        {{ entry_form.vehicle_number }}
+        {{ entry_form.vehicle_number.errors }}
+
+        <label for="id_vehicle_type">Vehicle Type</label>
+        {{ entry_form.vehicle_type }}
+        {{ entry_form.vehicle_type.errors }}
+        <p class="field-hint">Type is locked to this bay ({{ selected_slot.get_slot_type_display }}).</p>
+
+        <button type="submit" class="btn btn-primary">Confirm Entry</button>
+      </form>
+      {% elif can_operate and panel_mode == 'exit' %}
+      <form method="post" class="card-form panel-form" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="exit">
+        <label for="id_vehicle_number">Vehicle Number</label>
+        {{ exit_form.vehicle_number }}
+        {{ exit_form.vehicle_number.errors }}
+
+        <label for="id_exit_time">Exit Time</label>
+        {{ exit_form.exit_time }}
+        {{ exit_form.exit_time.errors }}
+        <p class="field-hint">Change time to test long stays (max fee Rs. 100).</p>
+
+        <button type="submit" class="btn btn-primary">Process Exit &amp; Bill</button>
+      </form>
+      {% else %}
+      <p class="field-hint">Managers can view slot details only.</p>
+      {% endif %}
+    </aside>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const tabs = document.querySelectorAll('.floor-tab');
+    const panes = document.querySelectorAll('.floor-pane');
+
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        const floor = tab.getAttribute('data-floor');
+        tabs.forEach(function (t) {
+          t.classList.toggle('active', t === tab);
+          t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+        });
+        panes.forEach(function (pane) {
+          pane.classList.toggle('active', pane.getAttribute('data-floor-pane') === floor);
+        });
+        const url = new URL(window.location.href);
+        url.searchParams.set('floor', floor);
+        url.searchParams.delete('slot');
+        window.history.replaceState({}, '', url);
+      });
+    });
+
+    // Keep vehicle type aligned with selected bay on entry form
+    const typeSelect = document.querySelector('#slot-panel select[name="vehicle_type"]');
+    if (typeSelect && typeSelect.form) {
+      typeSelect.setAttribute('readonly', 'readonly');
+      typeSelect.style.pointerEvents = 'none';
+      typeSelect.style.background = '#eef2ef';
+    }
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'parking/base.html' %}
+
+{% block title %}Parking Slots{% endblock %}
+
+{% block content %}
+<section>
+  <h1>All Parking Slots</h1>
+  <p class="lead">Slot number, type, status, and vehicle number when occupied.</p>
+  {% include 'parking/_slot_table.html' %}
+</section>
+{% endblock %}

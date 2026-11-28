@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Smart Parking Manager{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a href="{% url 'home' %}">Smart Parking Manager</a>
+    </div>
+    {% if user.is_authenticated %}
+    <nav class="nav">
+      <a href="{% url 'parking_map' %}">Parking Map</a>
+      {% if user.profile.role == 'ATTENDANT' %}
+        <a href="{% url 'attendant_dashboard' %}">Dashboard</a>
+        <a href="{% url 'vehicle_entry' %}">Auto Entry</a>
+        <a href="{% url 'vehicle_exit' %}">Vehicle Exit</a>
+        <a href="{% url 'slot_list' %}">All Slots</a>
+      {% elif user.profile.role == 'MANAGER' %}
+        <a href="{% url 'manager_dashboard' %}">Dashboard</a>
+        <a href="{% url 'slot_list' %}">All Slots</a>
+      {% endif %}
+      <span class="user-chip">{{ user.username }} · {{ user.profile.get_role_display }}</span>
+      <a class="btn btn-ghost" href="{% url 'logout' %}">Logout</a>
+    </nav>
+    {% endif %}
+  </header>
+
+  <main class="container {% block container_class %}{% endblock %}">
+    {% if messages %}
+      <ul class="messages">
+        {% for message in messages %}
+          <li class="msg msg-{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    Alliance University · E1CAB603 · Smart Parking Manager
+  </footer>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

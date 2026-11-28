@@ -1,0 +1,58 @@
+{% extends 'parking/base.html' %}
+
+{% block title %}Manager Dashboard{% endblock %}
+
+{% block content %}
+<section>
+  <h1>Mall Manager Dashboard</h1>
+  <p class="lead">Overview of parked vehicles. Entry and exit actions are not available to managers.</p>
+
+  <div class="stat-row">
+    <div class="stat">
+      <span class="stat-label">Free</span>
+      <span class="stat-value free">{{ counts.free_count }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Occupied</span>
+      <span class="stat-value occupied">{{ counts.occupied_count }}</span>
+    </div>
+  </div>
+
+  <div class="actions">
+    <a class="btn btn-primary" href="{% url 'parking_map' %}">View Parking Map</a>
+  </div>
+
+  <h2>Currently Parked Vehicles</h2>
+  {% if active_sessions %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Vehicle Number</th>
+          <th>Type</th>
+          <th>Floor</th>
+          <th>Slot</th>
+          <th>Entry Time</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for session in active_sessions %}
+        <tr>
+          <td>{{ session.vehicle_number }}</td>
+          <td>{{ session.get_vehicle_type_display }}</td>
+          <td>{{ session.slot.get_floor_display }}</td>
+          <td>{{ session.slot.slot_number }}</td>
+          <td>{{ session.entry_time|date:"d M Y, H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">No vehicles are currently parked.</p>
+  {% endif %}
+
+  <h2>All Slots</h2>
+  {% include 'parking/_slot_table.html' %}
+</section>
+{% endblock %}

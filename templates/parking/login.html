@@ -1,0 +1,27 @@
+{% extends 'parking/base.html' %}
+
+{% block title %}Login · Smart Parking Manager{% endblock %}
+
+{% block content %}
+<section class="auth-panel">
+  <h1>Smart Parking Manager</h1>
+  <p class="lead">Sign in as Attendant or Mall Manager</p>
+
+  <form method="post" class="card-form" novalidate>
+    {% csrf_token %}
+    <label for="id_username">Username</label>
+    {{ form.username }}
+
+    <label for="id_password">Password</label>
+    {{ form.password }}
+
+    <button type="submit" class="btn btn-primary">Login</button>
+  </form>
+
+  <div class="hint">
+    <p><strong>Demo accounts</strong></p>
+    <p>Attendant — <code>attendant</code> / <code>attend123</code></p>
+    <p>Manager — <code>manager</code> / <code>manage123</code></p>
+  </div>
+</section>
+{% endblock %}

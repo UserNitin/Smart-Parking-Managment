@@ -1,0 +1,42 @@
+{% extends 'parking/base.html' %}
+
+{% block title %}Attendant Dashboard{% endblock %}
+
+{% block content %}
+<section>
+  <h1>Attendant Dashboard</h1>
+  <p class="lead">Live parking occupancy at a glance.</p>
+
+  <div class="stat-row">
+    <div class="stat">
+      <span class="stat-label">Free Slots</span>
+      <span class="stat-value free">{{ counts.free_count }}</span>
+      <span class="stat-sub">Cars {{ counts.free_cars }} · Bikes {{ counts.free_bikes }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Occupied Slots</span>
+      <span class="stat-value occupied">{{ counts.occupied_count }}</span>
+      <span class="stat-sub">Cars {{ counts.occupied_cars }} · Bikes {{ counts.occupied_bikes }}</span>
+    </div>
+  </div>
+
+  <div class="actions">
+    <a class="btn btn-primary" href="{% url 'parking_map' %}">Open Parking Map</a>
+    <a class="btn btn-secondary" href="{% url 'vehicle_entry' %}">Auto Entry</a>
+    <a class="btn btn-ghost" href="{% url 'vehicle_exit' %}">Vehicle Exit</a>
+  </div>
+
+  <h2>Floors overview</h2>
+  <div class="floor-summary">
+    {% for floor in floors %}
+    <a class="floor-card" href="{% url 'parking_map' %}?floor={{ floor.code }}">
+      <strong>{{ floor.label }}</strong>
+      <span>{{ floor.free }} available · {{ floor.occupied }} occupied</span>
+    </a>
+    {% endfor %}
+  </div>
+
+  <h2>Current Slot Status</h2>
+  {% include 'parking/_slot_table.html' %}
+</section>
+{% endblock %}
